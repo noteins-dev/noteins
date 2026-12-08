@@ -883,6 +883,10 @@ function serializeVisualEditorContent() {
         return size !== "100" ? `(${src}|w=${size})` : `(${src})`;
     };
 
+    const hasBlockDescendant = (el) => {
+        return Boolean(el.querySelector("ul, ol, li, h1, h2, h3, h4, hr, div, p, img, .note-img-item"));
+    };
+
     const extractInline = (node) => {
         let out = "";
         node.childNodes.forEach(child => {
@@ -902,6 +906,8 @@ function serializeVisualEditorContent() {
                 } else if (tag === "IMG") {
                     const token = formatImgToken(child, child.closest(".note-img-item"));
                     if (token) lines.push(token);
+                } else if (tag === "UL" || tag === "OL" || tag === "LI") {
+                    // Jangan gabungkan list secara polos di sini; biarkan walkBlock menanganinya
                 } else {
                     out += extractInline(child);
                 }
@@ -911,7 +917,7 @@ function serializeVisualEditorContent() {
     };
 
     const collectListItems = (listEl, isOrdered) => {
-        const items = listEl.querySelectorAll("li");
+        const items = listEl.querySelectorAll(":scope > li");
         let idx = 1;
         items.forEach(li => {
             const rawText = extractInline(li).trim();
@@ -919,11 +925,15 @@ function serializeVisualEditorContent() {
             rawText.split(/\r?\n/).forEach(sub => {
                 const cleanSub = sub.trim();
                 if (!cleanSub) return;
-                lines.push(isOrdered ? `${idx}. ${cleanSub}` : `* ${cleanSub}`);
-                if (isOrdered) idx++;
+                if (isOrdered) {
+                    lines.push(`${idx}. ${cleanSub}`);
+                    idx++;
+                } else {
+                    lines.push(`* ${cleanSub}`);
+                }
+            });
         });
-    });
-};
+    };
 
     const walkBlock = (node) => {
         if (node.nodeType === Node.TEXT_NODE) {
@@ -963,11 +973,15 @@ function serializeVisualEditorContent() {
                 lines.push(parentTag === "OL" ? `1. ${txt}` : `* ${txt}`);
             }
         } else if (["P", "DIV", "SECTION", "ARTICLE", "SPAN"].includes(tag)) {
-            const txt = extractInline(node).trim();
-            if (txt) {
-                txt.split(/\r?\n/).forEach(sub => {
-                    if (sub.trim()) lines.push(sub.trim());
-                });
+            if (hasBlockDescendant(node)) {
+                node.childNodes.forEach(walkBlock);
+            } else {
+                const txt = extractInline(node).trim();
+                if (txt) {
+                    txt.split(/\r?\n/).forEach(sub => {
+                        if (sub.trim()) lines.push(sub.trim());
+                    });
+                }
             }
         } else {
             node.childNodes.forEach(walkBlock);
@@ -2414,17 +2428,25 @@ function renderFormattedNotes(notesRaw, isReaderMonochrome = false) {
 
         const olMatch = line.match(/^(\d+)\.\s+(.*)$/);
         if (olMatch) {
-            if (listType !== "ol") { closeList(); html += `<ol class="list-decimal pl-6 space-y-1.5 my-2">`; listType = "ol"; }
+            if (listType !== "ol") {
+                closeList();
+                html += `<ol style="list-style-type: decimal;" class="list-decimal pl-6 space-y-1.5 my-2">`;
+                listType = "ol";
+            }
             html += `<li>${formatInlineBold(escapeHtml(olMatch[2]))}</li>`;
             return;
         }
-
-        const ulMatch = line.match(/^\*\s+(.*)$/);
+        
+        const ulMatch = line.match(/^(?:\*|-)\s+(.*)$/);
         if (ulMatch) {
-            if (listType !== "ul") { closeList(); html += `<ul class="list-disc pl-6 space-y-1.5 my-2">`; listType = "ul"; }
-            html += `<li>${formatInlineBold(escapeHtml(ulMatch[1]))}</li>`;
-            return;
+            if (listType !== "ul") {
+                closeList();
+                html += `<ul style="list-style-type: disc;" class="list-disc pl-6 space-y-1.5 my-2">`;
+                listType = "ul";
         }
+    html += `<li>${formatInlineBold(escapeHtml(ulMatch[1]))}</li>`;
+    return;
+}
 
         closeList();
         html += `<p class="text-black dark:text-white leading-relaxed">${formatInlineBold(escapeHtml(line))}</p>`;
