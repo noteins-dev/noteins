@@ -2553,19 +2553,25 @@ Object.assign(window, {
 window.addEventListener("resize", () => {
     updateNavBubble(state.activeNavTab);
     if (window.innerWidth >= 768) {
-        document.getElementById("mobile-nav-backdrop").classList.add("hidden", "opacity-0");
+        const backdrop = document.getElementById("mobile-nav-backdrop");
+        if (backdrop) backdrop.classList.add("hidden", "opacity-0");
         state.isMobileSidebarOpen = false;
     }
 });
 
 window.addEventListener("DOMContentLoaded", async () => {
-    initTheme();
-    initVisualEditorListeners();
-    initCropperPointerEvents();
-    await syncFromSupabase();
-    updateNavBubble("home");
+    try {
+        initTheme();
+        initVisualEditorListeners();
+        initCropperPointerEvents();
+        renderAll();
+        updateNavBubble("home");
+    } catch (e) {
+        console.error("Init UI error:", e);
+    }
 
-    // Buka langsung catatan jika URL dibuka melalui link share (#note=<id>)
+    await syncFromSupabase();
+
     if (window.location.hash.startsWith("#note=")) {
         const sharedId = decodeURIComponent(window.location.hash.slice(6));
         if (state.notes.some(n => n.id === sharedId)) {
@@ -2574,4 +2580,3 @@ window.addEventListener("DOMContentLoaded", async () => {
         }
     }
 });
-
