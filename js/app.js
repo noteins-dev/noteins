@@ -902,6 +902,25 @@ function serializeVisualEditorContent() {
         return out;
     };
 
+    const collectListItems = (listEl, isOrdered) => {
+        const items = listEl.querySelectorAll("li");
+        let idx = 1;
+        items.forEach(li => {
+            const rawText = extractInline(li).trim();
+            if (!rawText) return;
+            rawText.split(/\r?\n/).forEach(sub => {
+                const cleanSub = sub.trim();
+                if (!cleanSub) return;
+                if (isOrdered) {
+                    lines.push(`${idx}. ${cleanSub}`);
+                    idx++;
+                } else {
+                    lines.push(`* ${cleanSub}`);
+                }
+            });
+        });
+    };
+
     const walkBlock = (node) => {
         if (node.nodeType === Node.TEXT_NODE) {
             const txt = node.textContent.replace(/\u200B/g, "").trim();
@@ -930,19 +949,15 @@ function serializeVisualEditorContent() {
             const token = formatImgToken(node, node.closest(".note-img-item"));
             if (token) lines.push(token);
         } else if (tag === "UL") {
-            node.querySelectorAll(":scope > li").forEach(li => {
-                const txt = extractInline(li).trim();
-                if (txt) lines.push(`* ${txt}`);
-            });
+            collectListItems(node, false);
         } else if (tag === "OL") {
-            let idx = 1;
-            node.querySelectorAll(":scope > li").forEach(li => {
-                const txt = extractInline(li).trim();
-                if (txt) {
-                    lines.push(`${idx}. ${txt}`);
-                    idx++;
-                }
-            });
+            collectListItems(node, true);
+        } else if (tag === "LI") {
+            const parentTag = node.parentElement ? node.parentElement.tagName : "";
+            const txt = extractInline(node).trim();
+            if (txt) {
+                lines.push(parentTag === "OL" ? `1. ${txt}` : `* ${txt}`);
+            }
         } else if (["P", "DIV", "SECTION", "ARTICLE", "SPAN"].includes(tag)) {
             const txt = extractInline(node).trim();
             if (txt) {
