@@ -229,4 +229,3 @@ export async function toggleBoardLike(userId, boardId, currentlyLiked) {
         if (error) throw error;
     }
 }
-
