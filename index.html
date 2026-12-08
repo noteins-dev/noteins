@@ -1,1 +1,1237 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noteins — Story, Ideas, Notes</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ==========================================
+           BUTTONS & MINIMALIST NAVIGATION DOCK
+           ========================================== */
+        .btn-azure-gradient {
+            background: linear-gradient(90deg, #56B4F9 0%, #2563EB 100%);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+        .btn-azure-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.35);
+        }
+        .btn-azure-gradient:active {
+            transform: scale(0.97);
+        }
+
+        /* Minimalist Mobile Dock (Tanpa Liquid Glass) */
+        .minimal-dock-pill {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+        }
+        .dark .minimal-dock-pill {
+            background: #18181B;
+            border: 1px solid #27272A;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Moving Blue Bubble Indicator */
+        .nav-blue-bubble {
+            background: linear-gradient(135deg, #38BDF8 0%, #2563EB 100%);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+            transition: transform 0.35s cubic-bezier(0.34, 1.45, 0.64, 1), width 0.35s cubic-bezier(0.34, 1.45, 0.64, 1);
+        }
+
+        /* ==========================================
+           CARD, BOARD STACK & ANIMATIONS
+           ========================================== */
+        .note-card {
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+        }
+        .note-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.12);
+        }
+        .dark .note-card:hover {
+            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Messy Stacked Board Cards */
+        .board-stack-wrap {
+            position: relative;
+            transition: transform 0.25s ease;
+        }
+        .board-stack-wrap:hover {
+            transform: translateY(-4px);
+        }
+        .board-layer-back-1 {
+            transform: rotate(-4.5deg) translate(-4px, 3px);
+            transition: transform 0.25s ease;
+        }
+        .board-layer-back-2 {
+            transform: rotate(3.8deg) translate(5px, -2px);
+            transition: transform 0.25s ease;
+        }
+        .board-stack-wrap:hover .board-layer-back-1 {
+            transform: rotate(-6.5deg) translate(-7px, 5px);
+        }
+        .board-stack-wrap:hover .board-layer-back-2 {
+            transform: rotate(5.5deg) translate(7px, -4px);
+        }
+
+        /* Ungroup Scatter Animation */
+        @keyframes scatterIn {
+            0% { opacity: 0; transform: scale(0.88) translateY(14px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-scatter {
+            animation: scatterIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes popCardIn {
+            0% { opacity: 0; transform: translateY(20px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-pop-card {
+            animation: popCardIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.28s ease forwards;
+        }
+
+        /* ==========================================
+           WYSIWYG VISUAL EDITOR STYLES (NO SYMBOLS)
+           ========================================== */
+        #editor-visual-area:empty::before {
+            content: attr(data-placeholder);
+            color: #9CA3AF;
+            pointer-events: none;
+            display: block;
+        }
+        .dark #editor-visual-area:empty::before {
+            color: #71717A;
+        }
+        #editor-visual-area h2 {
+            font-size: 1.5rem;
+            line-height: 2rem;
+            font-weight: 800;
+            margin-top: 0.75rem;
+            margin-bottom: 0.35rem;
+            letter-spacing: -0.02em;
+        }
+        #editor-visual-area h3 {
+            font-size: 1.2rem;
+            line-height: 1.7rem;
+            font-weight: 700;
+            margin-top: 0.6rem;
+            margin-bottom: 0.3rem;
+        }
+        #editor-visual-area p,
+        #editor-visual-area div {
+            font-size: 0.925rem;
+            line-height: 1.65;
+            margin-bottom: 0.4rem;
+        }
+        #editor-visual-area ul {
+            list-style-type: disc;
+            padding-left: 1.4rem;
+            margin: 0.4rem 0;
+        }
+        #editor-visual-area ol {
+            list-style-type: decimal;
+            padding-left: 1.4rem;
+            margin: 0.4rem 0;
+        }
+        #editor-visual-area li {
+            margin-bottom: 0.2rem;
+        }
+        #editor-visual-area hr {
+            border: 0;
+            border-top: 1px solid #D1D5DB;
+            margin: 1rem 0;
+        }
+        .dark #editor-visual-area hr {
+            border-top-color: #3F3F46;
+        }
+
+        /* ==========================================
+           INLINE / SIDE-BY-SIDE IMAGE LAYOUTS
+           ========================================== */
+        .note-img-item {
+            display: inline-block;
+            vertical-align: top;
+            margin: 0.35rem 0.5rem 0.35rem 0;
+            border-radius: 1rem;
+            overflow: hidden;
+            position: relative;
+            transition: width 0.2s ease, box-shadow 0.2s ease;
+        }
+        .note-img-item.w-full-block {
+            display: block;
+            width: 100%;
+            margin-right: 0;
+        }
+        #editor-visual-area .note-img-item {
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        #editor-visual-area .note-img-item:hover {
+            border-color: #2563EB;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.2);
+        }
+
+        /* Interactive Cropper Box */
+        #cropper-stage {
+            position: relative;
+            user-select: none;
+            touch-action: none;
+            overflow: hidden;
+            background-image: linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+                              linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+                              linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+                              linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+        }
+        .dark #cropper-stage {
+            background-image: linear-gradient(45deg, #27272a 25%, transparent 25%),
+                              linear-gradient(-45deg, #27272a 25%, transparent 25%),
+                              linear-gradient(45deg, transparent 75%, #27272a 75%),
+                              linear-gradient(-45deg, transparent 75%, #27272a 75%);
+        }
+        #crop-selection-box {
+            position: absolute;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+            cursor: move;
+        }
+        .crop-handle {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #2563EB;
+            border: 2px solid #FFFFFF;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-[#0D0D0F] text-[#111111] dark:text-zinc-100 antialiased selection:bg-blue-500 selection:text-white transition-colors duration-200">
+
+    <!-- =====================================================================
+         HALAMAN 1: INTRODUCING / WELCOME PAGE (MINIMALIST)
+         ===================================================================== -->
+    <section id="view-intro" class="relative min-h-screen w-full flex flex-col items-center justify-center px-6 overflow-hidden bg-white dark:bg-[#0D0D0F]">
+        <!-- Subtle Minimalist Accent Glow -->
+        <div class="pointer-events-none absolute -top-32 -left-32 w-[380px] h-[380px] rounded-full bg-blue-500/10 dark:bg-blue-500/15 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-32 -right-32 w-[400px] h-[400px] rounded-full bg-sky-400/10 dark:bg-sky-400/15 blur-3xl"></div>
+
+        <!-- Theme Switcher Top Right -->
+        <div class="absolute top-5 right-5 z-20">
+            <button onclick="toggleTheme()" aria-label="Ganti Tema"
+                    class="w-10 h-10 rounded-full bg-gray-100 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 flex items-center justify-center text-gray-700 dark:text-zinc-200 hover:scale-105 transition cursor-pointer">
+                <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                </svg>
+                <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Center Hero -->
+        <div class="relative z-10 text-center max-w-lg mx-auto flex flex-col items-center">
+            <h1 class="text-5xl sm:text-6xl tracking-tight text-black dark:text-white mb-3 select-none">
+                <span class="font-extrabold">Note</span><span class="font-normal">ins</span>
+            </h1>
+            <p class="text-base sm:text-lg text-gray-600 dark:text-zinc-400 font-normal tracking-wide mb-8">
+                Story - Ideas - Notes
+            </p>
+            <button onclick="enterMainApp()" 
+                    class="btn-azure-gradient text-white font-medium text-base sm:text-lg px-12 sm:px-14 py-3 rounded-full shadow-md cursor-pointer focus:outline-none">
+                Mulai Jelajahi
+            </button>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         APP SHELL (NOTES, SEARCH, PROFILE, READER)
+         ===================================================================== -->
+    <div id="app-shell" class="hidden min-h-screen w-full flex flex-col md:flex-row bg-white dark:bg-[#0D0D0F]">
+
+        <!-- DESKTOP TOP-LEFT TOGGLE SIDEBAR BUTTON -->
+        <button id="btn-desktop-toggle" onclick="toggleSidebar()" aria-label="Toggle Sidebar Desktop" title="Sembunyikan / Tampilkan Navigasi"
+                class="hidden md:flex fixed top-4 left-4 z-[60] w-10 h-10 rounded-full bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 shadow-sm items-center justify-center text-gray-800 dark:text-zinc-100 hover:bg-gray-100 dark:hover:bg-zinc-800 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <line x1="9" y1="3" x2="9" y2="21"></line>
+            </svg>
+        </button>
+
+        <!-- MOBILE BACKDROP OVERLAY -->
+        <div id="mobile-nav-backdrop" onclick="closeMobileSidebar()"
+             class="fixed inset-0 z-40 bg-black/40 hidden opacity-0 transition-opacity duration-200 md:hidden"></div>
+
+        <!-- =================================================================
+             ADAPTIVE SIDEBAR (MINIMALIST SOLID)
+             ================================================================= -->
+        <aside id="app-sidebar"
+               class="fixed z-50 flex flex-col justify-between overflow-y-auto no-scrollbar transition-all duration-300 ease-out
+                      top-[30vh] bottom-0 right-0 w-[82vw] max-w-[310px] rounded-tl-[28px] border-t border-l border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xl px-6 py-6 translate-x-full
+                      md:top-0 md:bottom-0 md:left-0 md:right-auto md:w-[290px] lg:w-[310px] md:max-w-none md:rounded-none md:border-t-0 md:border-l-0 md:border-r md:border-gray-200 md:dark:border-zinc-800 md:shadow-none md:pt-16 md:pb-8 md:translate-x-0">
+            <div>
+                <!-- Mobile Header inside Sidebar -->
+                <div class="flex md:hidden items-center justify-between mb-4 pb-3 border-b border-gray-100 dark:border-zinc-800">
+                    <button onclick="showIntroPage(); closeMobileSidebar();" class="text-left focus:outline-none">
+                        <span class="text-xl tracking-tight text-black dark:text-white">
+                            <span class="font-extrabold">Note</span><span class="font-normal">ins</span>
+                        </span>
+                    </button>
+                    <button onclick="closeMobileSidebar()" aria-label="Tutup Menu"
+                            class="w-8 h-8 rounded-full bg-gray-100 dark:bg-zinc-800 flex items-center justify-center text-gray-600 dark:text-zinc-300">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Desktop Brand Logo -->
+                <div class="hidden md:flex items-center justify-between mb-6">
+                    <button onclick="showIntroPage()" class="text-left focus:outline-none cursor-pointer">
+                        <span class="text-2xl tracking-tight text-black dark:text-white">
+                            <span class="font-extrabold">Note</span><span class="font-normal">ins</span>
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Sidebar Search Input -->
+                <div class="relative flex items-center bg-[#F2F2F2] dark:bg-zinc-900 rounded-full p-1.5 pl-4 mb-5">
+                    <input type="text" id="sidebar-search-input" oninput="handleSearchInput(this.value)"
+                           placeholder="Cari topik, tag, pengguna..."
+                           class="bg-transparent text-xs text-gray-800 dark:text-zinc-200 placeholder-gray-500 w-full focus:outline-none pr-2">
+                    <button onclick="navigateToNav('find'); closeMobileSidebar();" aria-label="Search"
+                            class="w-7 h-7 rounded-full btn-azure-gradient flex-shrink-0 flex items-center justify-center text-white">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="7" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav class="flex flex-col space-y-1.5 mb-6 text-sm font-medium text-gray-800 dark:text-zinc-200">
+                    <button onclick="navigateToNav('home'); closeMobileSidebar();"
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-gray-100 dark:hover:bg-zinc-900 text-left transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+                        </svg>
+                        <span>Notes</span>
+                    </button>
+                    <button onclick="navigateToNav('find'); closeMobileSidebar();"
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-gray-100 dark:hover:bg-zinc-900 text-left transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="7" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5" />
+                        </svg>
+                        <span>Cari & Tag</span>
+                    </button>
+                    <button onclick="navigateToNav('profile'); closeMobileSidebar();"
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-gray-100 dark:hover:bg-zinc-900 text-left transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="8" r="4" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 20a7 7 0 0114 0" />
+                        </svg>
+                        <span>Profil Saya</span>
+                    </button>
+                </nav>
+
+                <!-- Create Note CTA -->
+                <button onclick="handleCreateNoteClick(); closeMobileSidebar();"
+                        class="w-full btn-azure-gradient text-white text-xs sm:text-sm font-semibold py-3 px-4 rounded-full shadow-sm flex items-center justify-center gap-2 mb-6 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+                    </svg>
+                    <span>Tulis Note</span>
+                </button>
+
+                <!-- Available Tags -->
+                <div class="mb-4">
+                    <p class="text-[11px] font-medium text-gray-500 dark:text-zinc-400 mb-2">Tag Populer</p>
+                    <div id="sidebar-tags-container" class="flex flex-wrap gap-1.5">
+                        <!-- Injected dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Controls in Sidebar: Account & Theme -->
+            <div class="pt-4 border-t border-gray-100 dark:border-zinc-800 flex flex-col gap-2.5">
+                <div id="sidebar-account-box">
+                    <!-- Injected dynamically -->
+                </div>
+
+                <!-- Dark / Light Mode Toggle -->
+                <button onclick="toggleTheme()" 
+                        class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-gray-100 dark:bg-zinc-900 hover:bg-gray-200/70 dark:hover:bg-zinc-800 text-xs font-medium text-gray-800 dark:text-zinc-200 transition cursor-pointer">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                        </svg>
+                        <svg class="w-4 h-4 block dark:hidden text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                        </svg>
+                        <span id="theme-label">Light Mode</span>
+                    </span>
+                    <span class="w-9 h-5 rounded-full bg-gray-300 dark:bg-blue-600 relative transition-colors flex items-center px-0.5">
+                        <span class="w-4 h-4 rounded-full bg-white shadow-sm transform transition-transform duration-200 translate-x-0 dark:translate-x-4"></span>
+                    </span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- =================================================================
+             MAIN CONTENT WRAPPER
+             ================================================================= -->
+        <main id="main-content-wrapper" class="flex-1 w-full md:ml-[290px] lg:ml-[310px] transition-all duration-300 pb-28 md:pb-16">
+            <div id="main-inner-container" class="w-full max-w-5xl mx-auto px-4 sm:px-8 transition-all duration-300">
+
+                <!-- =============================================================
+                     VIEW 1: NOTES STREAM & SEARCH RESULTS
+                     ============================================================= -->
+                <div id="page-feed" class="animate-fade-in pt-4 sm:pt-7">
+                    
+                    <!-- Mobile Top Header -->
+                    <div class="flex md:hidden items-center justify-between pb-4">
+                        <button onclick="showIntroPage()" class="text-xl tracking-tight text-black dark:text-white">
+                            <span class="font-extrabold">Note</span><span class="font-normal">ins</span>
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <button onclick="handleCreateNoteClick()"
+                                    class="btn-azure-gradient text-white text-xs font-semibold px-3.5 py-1.5 rounded-full flex items-center gap-1">
+                                <span>+</span>
+                                <span>Tulis</span>
+                            </button>
+                            <div id="mobile-header-auth"></div>
+                        </div>
+                    </div>
+
+                    <!-- Search Bar Section -->
+                    <section id="section-search-bar" class="mb-5 max-w-xl mx-auto">
+                        <div class="relative flex items-center bg-[#F2F2F2] dark:bg-zinc-900 rounded-full p-1.5 pl-4">
+                            <input type="text" id="main-search-input" oninput="handleSearchInput(this.value)"
+                                   placeholder="Cari topik, isi catatan, tag, atau @username..."
+                                   class="bg-transparent text-xs sm:text-sm text-gray-800 dark:text-zinc-200 placeholder-gray-500 w-full focus:outline-none pr-2">
+                            <button onclick="clearFilters()" id="btn-clear-search" title="Reset pencarian"
+                                    class="hidden text-xs text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 px-2 cursor-pointer">
+                                ✕
+                            </button>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full btn-azure-gradient flex-shrink-0 flex items-center justify-center text-white">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <circle cx="11" cy="11" r="7" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5" />
+                                </svg>
+                            </span>
+                        </div>
+
+                        <!-- Available Tags Horizontal Pills -->
+                        <div id="main-tags-container" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-3">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </section>
+
+                    <!-- Notes Tabs: Explore vs Following (Hidden while searching/filtering) -->
+                    <div id="feed-tabs-bar" class="max-w-xl mx-auto flex items-center justify-between mb-5 pb-2.5 border-b border-gray-100 dark:border-zinc-800">
+                        <div class="flex items-center gap-2">
+                            <button id="tab-btn-explore" onclick="setFeedMode('explore')"
+                                    class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-black text-white dark:bg-white dark:text-black transition cursor-pointer">
+                                Explore
+                            </button>
+                            <button id="tab-btn-following" onclick="setFeedMode('following')"
+                                    class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-gray-100 dark:bg-zinc-900 text-gray-700 dark:text-zinc-300 hover:bg-gray-200 dark:hover:bg-zinc-800 transition cursor-pointer">
+                                Following
+                            </button>
+                        </div>
+                        <span id="feed-subtitle" class="text-[11px] text-gray-400 dark:text-zinc-500">Notes terbaru</span>
+                    </div>
+
+                    <!-- Search Result Header (Shown when filtering/searching) -->
+                    <div id="search-result-header" class="hidden flex items-center justify-between mb-4">
+                        <h2 id="search-result-title" class="text-lg sm:text-xl font-bold text-black dark:text-white">Hasil Pencarian</h2>
+                        <button onclick="clearFilters()" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
+                            Reset filter
+                        </button>
+                    </div>
+
+                    <!-- CARDS CONTAINER -->
+                    <div id="feed-cards-container" class="max-w-xl mx-auto grid grid-cols-1 gap-4 sm:gap-5">
+                        <!-- Injected dynamically -->
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="feed-empty-state" class="hidden py-14 text-center max-w-md mx-auto">
+                        <p id="feed-empty-message" class="text-sm text-gray-500 dark:text-zinc-400 mb-3">
+                            Tidak ada catatan yang ditemukan.
+                        </p>
+                        <button onclick="clearFilters()" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
+                            Kembali ke semua notes
+                        </button>
+                    </div>
+                </div>
+
+                <!-- =============================================================
+                     VIEW 2: PROFILE PAGE (MY PROFILE / OTHER USER PROFILE)
+                     ============================================================= -->
+                <div id="page-profile" class="hidden animate-fade-in pt-5 sm:pt-8">
+                    <button onclick="switchMainView('feed')"
+                            class="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-zinc-300 hover:text-black dark:hover:text-white mb-5 cursor-pointer">
+                        <span>←</span>
+                        <span>Kembali ke Notes</span>
+                    </button>
+
+                    <!-- Profile Card Header -->
+                    <section class="flex flex-col items-center text-center pb-7 border-b border-gray-100 dark:border-zinc-800">
+                        <div id="profile-avatar-circle"
+                             class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-zinc-800 dark:bg-zinc-800 text-white text-3xl font-bold flex items-center justify-center mb-4 shadow-sm overflow-hidden">
+                            N
+                        </div>
+                        <h2 id="prof-display-name" class="text-2xl sm:text-3xl font-bold text-black dark:text-white tracking-tight">
+                            Pengguna
+                        </h2>
+                        <p id="prof-username" class="text-sm text-gray-500 dark:text-zinc-400 mt-0.5 mb-3">
+                            @username
+                        </p>
+                        <p id="prof-bio" class="text-sm text-gray-700 dark:text-zinc-300 max-w-md leading-relaxed mb-5">
+                            Belum ada bio.
+                        </p>
+
+                        <!-- Stats (Notes, Pengikut, Diikuti) -->
+                        <div class="flex items-center justify-center gap-6 text-xs sm:text-sm mb-5">
+                            <div><strong id="prof-stat-notes" class="text-black dark:text-white">0</strong> <span class="text-gray-500">Notes</span></div>
+                            <button onclick="openFollowListModal('followers')" class="hover:underline cursor-pointer">
+                                <strong id="prof-stat-followers" class="text-black dark:text-white">0</strong> <span class="text-gray-500">Pengikut</span>
+                            </button>
+                            <button onclick="openFollowListModal('following')" class="hover:underline cursor-pointer">
+                                <strong id="prof-stat-following" class="text-black dark:text-white">0</strong> <span class="text-gray-500">Diikuti</span>
+                            </button>
+                        </div>
+
+                        <!-- Profile Action Buttons -->
+                        <div id="prof-action-buttons" class="flex items-center gap-2.5 flex-wrap justify-center"></div>
+                    </section>
+
+                    <!-- Profile Sub-Tabs (Notes, Disukai, Papan, Drafted) -->
+                    <div class="flex items-center justify-center gap-2 py-5 flex-wrap">
+                        <button id="prof-tab-notes" onclick="setProfileTab('notes')"
+                                class="px-4 py-1.5 rounded-full text-xs font-semibold bg-black text-white dark:bg-white dark:text-black cursor-pointer">
+                            Notes
+                        </button>
+                        <button id="prof-tab-liked" onclick="setProfileTab('liked')"
+                                class="hidden px-4 py-1.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-zinc-900 text-gray-700 dark:text-zinc-300 cursor-pointer">
+                            Disukai
+                        </button>
+                        <button id="prof-tab-boards" onclick="setProfileTab('boards')"
+                                class="px-4 py-1.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-zinc-900 text-gray-700 dark:text-zinc-300 cursor-pointer">
+                            Papan
+                        </button>
+                        <button id="prof-tab-draft" onclick="setProfileTab('draft')"
+                                class="hidden px-4 py-1.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-zinc-900 text-gray-700 dark:text-zinc-300 cursor-pointer">
+                            Drafted
+                        </button>
+                    </div>
+
+                    <!-- Profile Content Area -->
+                    <div id="profile-content-area"></div>
+                </div>
+
+                <!-- =============================================================
+                     VIEW 3: NOTE READER PAGE (BLACK & WHITE MONOCHROME TEXT + FULL-COLOR PHOTOS)
+                     ============================================================= -->
+                <div id="page-reader" class="hidden py-6 sm:py-10 max-w-2xl mx-auto animate-fade-in">
+                    <!-- Top Bar -->
+                    <div class="flex items-center justify-between gap-3 mb-7">
+                        <button onclick="backFromReader()" 
+                                class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-black dark:text-white border border-black dark:border-white px-4 py-2 rounded-full hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition cursor-pointer">
+                            <span>←</span>
+                            <span>Kembali</span>
+                        </button>
+
+                        <!-- Author Info (Monochrome) -->
+                        <div id="reader-author-box" class="flex items-center gap-2.5"></div>
+                    </div>
+
+                    <!-- Note Header (Strictly Black & White) -->
+                    <header class="mb-7 border-b border-black/15 dark:border-white/15 pb-5">
+                        <div id="reader-tags" class="flex flex-wrap gap-1.5 mb-3"></div>
+                        <h1 id="reader-topic" class="text-2xl sm:text-4xl font-bold text-black dark:text-white tracking-tight leading-tight mb-2.5">
+                            Topic Title
+                        </h1>
+                        <p id="reader-date" class="text-xs sm:text-sm text-black/60 dark:text-white/60 font-medium">
+                            DatePost
+                        </p>
+                    </header>
+
+                    <!-- Parsed Note Body -->
+                    <article id="reader-body" class="space-y-4 text-black dark:text-white leading-relaxed text-base">
+                        <!-- Injected dynamically -->
+                    </article>
+
+                    <!-- Reader Footer Actions -->
+                    <div class="mt-9 pt-5 border-t border-black/15 dark:border-white/15 flex items-center justify-end gap-4">
+                        <button id="reader-like-btn" class="inline-flex items-center gap-1.5 text-black dark:text-white hover:opacity-70 transition cursor-pointer" title="Suka">
+                            <span id="reader-like-svg"></span>
+                            <span id="reader-like-count" class="text-xs sm:text-sm font-medium">0</span>
+                        </button>
+                        <button onclick="scrollToComments()" class="inline-flex items-center gap-1.5 text-black dark:text-white hover:opacity-70 transition cursor-pointer" title="Komentar">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
+                            </svg>
+                            <span id="reader-comment-count" class="text-xs sm:text-sm font-medium">0</span>
+                        </button>
+                        <button id="reader-share-btn" class="inline-flex items-center gap-1.5 text-black dark:text-white hover:opacity-70 transition cursor-pointer" title="Bagikan">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"/>
+                            </svg>
+                        </button>
+                        <button id="reader-save-btn" class="inline-flex items-center gap-1.5 text-black dark:text-white hover:opacity-70 transition cursor-pointer" title="Simpan ke Papan">
+                            <span id="reader-save-svg"></span>
+                        </button>
+                    </div>
+
+                    <!-- COMMENT SECTION & REPLIES -->
+                    <section id="reader-comments-section" class="mt-8 pt-6 border-t border-black/15 dark:border-white/15">
+                        <h3 class="text-base sm:text-lg font-bold text-black dark:text-white mb-4">
+                            Komentar (<span id="comments-heading-count">0</span>)
+                        </h3>
+
+                        <div id="replying-to-banner" class="hidden mb-2.5 px-3.5 py-2 rounded-xl border border-black/20 dark:border-white/25 flex items-center justify-between text-xs text-black dark:text-white">
+                            <span>Membalas <strong id="replying-to-name">@user</strong></span>
+                            <button type="button" onclick="cancelReply()" class="underline font-medium cursor-pointer">Batal</button>
+                        </div>
+
+                        <form onsubmit="submitComment(event)" class="flex items-center gap-2 mb-6">
+                            <input type="text" id="comment-input" required placeholder="Tulis komentar..."
+                                   class="flex-1 border border-black/30 dark:border-white/30 bg-transparent rounded-full px-4 py-2.5 text-xs sm:text-sm text-black dark:text-white placeholder-black/45 dark:placeholder-white/45 focus:outline-none focus:border-black dark:focus:border-white">
+                            <button type="submit"
+                                    class="px-5 py-2.5 rounded-full bg-black text-white dark:bg-white dark:text-black text-xs sm:text-sm font-semibold hover:opacity-85 transition cursor-pointer">
+                                Kirim
+                            </button>
+                        </form>
+
+                        <div id="reader-comments-list" class="space-y-3.5"></div>
+                    </section>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- =================================================================
+             MOBILE BOTTOM HYBRID MINIMALIST DOCK (TANPA LIQUID GLASS)
+             ================================================================= -->
+        <nav id="mobile-bottom-nav" aria-label="Mobile Hybrid Navigation"
+             class="md:hidden fixed bottom-4 left-3 right-3 z-40 flex items-center justify-center gap-2.5">
+            
+            <div id="mobile-nav-pill" class="minimal-dock-pill relative flex-1 max-w-[300px] h-14 rounded-full p-1.5 flex items-center justify-between">
+                <div id="nav-active-bubble" class="nav-blue-bubble absolute top-1.5 bottom-1.5 left-1.5 rounded-full pointer-events-none"></div>
+
+                <button type="button" data-nav="home" onclick="navigateToNav('home')" aria-label="Notes"
+                        class="mobile-nav-btn relative z-10 flex-1 h-full flex items-center justify-center rounded-full text-white transition-colors duration-200 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+                    </svg>
+                </button>
+
+                <button type="button" data-nav="find" onclick="navigateToNav('find')" aria-label="Find"
+                        class="mobile-nav-btn relative z-10 flex-1 h-full flex items-center justify-center rounded-full text-gray-800 dark:text-zinc-200 transition-colors duration-200 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="7" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5" />
+                    </svg>
+                </button>
+
+                <button type="button" data-nav="profile" onclick="navigateToNav('profile')" aria-label="Profile"
+                        class="mobile-nav-btn relative z-10 flex-1 h-full flex items-center justify-center rounded-full text-gray-800 dark:text-zinc-200 transition-colors duration-200 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <circle cx="12" cy="8" r="4" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 20a7 7 0 0114 0" />
+                    </svg>
+                </button>
+            </div>
+
+            <button type="button" onclick="toggleMobileSidebar()" aria-label="Buka Menu Sidebar"
+                    class="minimal-dock-pill w-14 h-14 rounded-full flex-shrink-0 flex items-center justify-center text-gray-800 dark:text-zinc-100 active:scale-95 transition-transform cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M10 17h10"></path>
+                </svg>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- =====================================================================
+         MODAL 1: LOGIN & REGISTER
+         ===================================================================== -->
+    <div id="auth-modal" onclick="if(event.target===this) closeModal('auth-modal')"
+         class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/50 p-4">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop-card">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="auth-modal-title" class="text-lg font-bold text-black dark:text-white">Masuk ke Noteins</h3>
+                <button onclick="closeModal('auth-modal')" class="text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 cursor-pointer">✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1 bg-gray-100 dark:bg-zinc-800 p-1 rounded-full mb-4 text-xs font-medium">
+                <button id="auth-tab-login" onclick="switchAuthMode('login')" class="py-1.5 rounded-full bg-white dark:bg-zinc-950 text-black dark:text-white shadow-xs cursor-pointer">
+                    Masuk
+                </button>
+                <button id="auth-tab-register" onclick="switchAuthMode('register')" class="py-1.5 rounded-full text-gray-600 dark:text-zinc-400 cursor-pointer">
+                    Daftar Baru
+                </button>
+            </div>
+
+            <form onsubmit="submitAuthForm(event)" class="space-y-3">
+                <div id="register-fields" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-medium mb-1">Nama Tampilan</label>
+                        <input type="text" id="auth-name" placeholder="Contoh: Raka Pratama"
+                               class="w-full border border-gray-200 dark:border-zinc-700 bg-transparent rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium mb-1">Username</label>
+                        <input type="text" id="auth-username" placeholder="rakapratama"
+                               class="w-full border border-gray-200 dark:border-zinc-700 bg-transparent rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium mb-1">Email</label>
+                    <input type="email" id="auth-email" required placeholder="nama@email.com"
+                           class="w-full border border-gray-200 dark:border-zinc-700 bg-transparent rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium mb-1">Password</label>
+                    <input type="password" id="auth-password" required placeholder="••••••••"
+                           class="w-full border border-gray-200 dark:border-zinc-700 bg-transparent rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-blue-500">
+                </div>
+
+                <p id="auth-error" class="hidden text-xs text-red-500"></p>
+
+                <button type="submit" id="auth-submit-btn"
+                        class="w-full btn-azure-gradient text-white text-xs sm:text-sm font-semibold py-2.5 rounded-full mt-2 cursor-pointer">
+                    Masuk
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: RESUME DRAFT OR NEW NOTE PROMPT
+         ===================================================================== -->
+    <div id="draft-choice-modal" onclick="if(event.target===this) closeModal('draft-choice-modal')"
+         class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/50 p-4">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop-card">
+            <h3 class="text-lg font-bold text-black dark:text-white mb-2">Kamu punya draft tersimpan</h3>
+            <p class="text-xs text-gray-600 dark:text-zinc-400 leading-relaxed mb-5">
+                Lanjutkan menulis draft sebelumnya atau mulai buat catatan baru? (Membuat baru akan menggantikan draft lama jika disimpan).
+            </p>
+            <div class="flex flex-col gap-2.5">
+                <button onclick="openEditorWithDraft()"
+                        class="w-full btn-azure-gradient text-white text-xs sm:text-sm font-semibold py-2.5 rounded-full cursor-pointer">
+                    Lanjutkan Draft
+                </button>
+                <button onclick="openFreshEditor()"
+                        class="w-full bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-zinc-200 text-xs sm:text-sm font-medium py-2.5 rounded-full hover:bg-gray-200 dark:hover:bg-zinc-700 cursor-pointer">
+                    Buat Baru
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 3: WYSIWYG VISUAL 1-COLUMN NOTE EDITOR
+         ===================================================================== -->
+    <div id="editor-modal"
+         class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/50 p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl my-auto animate-pop-card">
+            
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base sm:text-lg font-bold text-black dark:text-white">Tulis Note</h3>
+                <button type="button" onclick="attemptCloseEditor()" aria-label="Tutup Editor"
+                        class="w-8 h-8 rounded-full bg-gray-100 dark:bg-zinc-800 flex items-center justify-center text-gray-600 dark:text-zinc-300 hover:bg-gray-200 dark:hover:bg-zinc-700 cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="mb-3">
+                <input type="text" id="editor-title-input"
+                       placeholder="Judul catatan (opsional — kosongkan untuk otomatis dari baris pertama)"
+                       class="w-full border border-gray-200 dark:border-zinc-800 bg-gray-50/70 dark:bg-zinc-950 rounded-2xl px-4 py-2.5 text-sm sm:text-base font-bold text-black dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-500">
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-gray-100 dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-2xl p-2 mb-3">
+                <div class="flex items-center gap-1 flex-wrap">
+                    <button type="button" id="tool-btn-h1" onclick="applyVisualFormat('h1')" title="Header"
+                            class="w-8 h-8 rounded-xl hover:bg-white dark:hover:bg-zinc-800 flex items-center justify-center text-sm font-extrabold text-gray-800 dark:text-zinc-100 transition cursor-pointer">
+                        H
+                    </button>
+                    <button type="button" id="tool-btn-h2" onclick="applyVisualFormat('h2')" title="Sub Header"
+                            class="w-8 h-8 rounded-xl hover:bg-white dark:hover:bg-zinc-800 flex items-center justify-center text-xs font-semibold text-gray-700 dark:text-zinc-300 transition cursor-pointer">
+                        H2
+                    </button>
+                    <button type="button" id="tool-btn-p" onclick="applyVisualFormat('p')" title="Paragraf Biasa"
+                            class="w-8 h-8 rounded-xl hover:bg-white dark:hover:bg-zinc-800 flex items-center justify-center text-xs font-medium text-gray-700 dark:text-zinc-300 transition cursor-pointer">
+                        P
+                    </button>
+                    <button type="button" id="tool-btn-bold" onclick="applyVisualFormat('bold')" title="Tebalkan Teks"
+                            class="w-8 h-8 rounded-xl hover:bg-white dark:hover:bg-zinc-800 flex items-center justify-center text-xs font-black text-gray-800 dark:text-zinc-100 transition cursor-pointer">
+                        B
+                    </button>
+                    <button type="button" id="tool-btn-ul" onclick="applyVisualFormat('ul')" title="Daftar Poin"
+                            class="w-8 h-8 rounded-xl hover:bg-white dark:hover:bg-zinc-800 flex items-center justify-center text-gray-700 dark:text-zinc-300 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="4" cy="6" r="1.3" fill="currentColor"></circle>
+                            <circle cx="4" cy="12" r="1.3" fill="currentColor"></circle>
+                            <circle cx="4" cy="18" r="1.3" fill="currentColor"></circle>
+                            <line x1="9" y1="6" x2="20" y2="6"></line>
+                            <line x1="9" y1="12" x2="20" y2="12"></line>
+                            <line x1="9" y1="18" x2="20" y2="18"></line>
+                        </svg>
+                    </button>
+                    <button type="button" id="tool-btn-ol" onclick="applyVisualFormat('ol')" title="Daftar Angka"
+                            class="w-8 h-8 rounded-xl hover:bg-white dark:hover:bg-zinc-800 flex items-center justify-center text-gray-700 dark:text-zinc-300 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h1v4M3 10h3M3 15h2.5L3 18h3"></path>
+                            <line x1="9" y1="6" x2="20" y2="6"></line>
+                            <line x1="9" y1="12" x2="20" y2="12"></line>
+                            <line x1="9" y1="18" x2="20" y2="18"></line>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="applyVisualFormat('hr')" title="Garis Pemisah"
+                            class="w-8 h-8 rounded-xl hover:bg-white dark:hover:bg-zinc-800 flex items-center justify-center text-gray-700 dark:text-zinc-300 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <line x1="4" y1="12" x2="20" y2="12"></line>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="triggerNoteImageUpload()" title="Unggah Gambar dari Perangkat"
+                            class="h-8 px-2.5 rounded-xl hover:bg-white dark:hover:bg-zinc-800 flex items-center gap-1 text-gray-700 dark:text-zinc-300 transition cursor-pointer">
+                        <span class="text-xs font-bold">+</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21"></path>
+                        </svg>
+                    </button>
+                    <input type="file" id="note-image-file-input" accept="image/*" class="hidden" onchange="handleNoteImageFile(event)">
+                </div>
+
+                <div id="editor-color-palette" class="flex items-center gap-1.5 pr-1"></div>
+            </div>
+
+            <div class="mb-3">
+                <div id="editor-visual-area" contenteditable="true"
+                     data-placeholder="Tulis ceritamu di sini... Klik gambar untuk crop atau atur ukuran."
+                     class="w-full min-h-[190px] max-h-[340px] overflow-y-auto border border-gray-200 dark:border-zinc-800 bg-gray-50/70 dark:bg-zinc-950 rounded-2xl p-4 text-sm text-gray-900 dark:text-zinc-100 leading-relaxed focus:outline-none focus:border-blue-500"></div>
+            </div>
+
+            <div class="mb-5">
+                <div onclick="document.getElementById('editor-tag-input').focus()"
+                     class="min-h-[44px] w-full border border-gray-200 dark:border-zinc-800 bg-gray-50/70 dark:bg-zinc-950 rounded-2xl px-3 py-2 flex flex-wrap items-center gap-1.5 cursor-text focus-within:border-blue-500">
+                    <div id="editor-tag-chips" class="flex flex-wrap items-center gap-1.5"></div>
+                    <input type="text" id="editor-tag-input"
+                           onkeydown="handleTagKeydown(event)"
+                           oninput="handleTagSpaceInput(this)"
+                           placeholder="Ketik tag lalu tekan Spasi atau Enter (opsional)..."
+                           class="flex-1 min-w-[140px] bg-transparent text-xs text-gray-800 dark:text-zinc-200 placeholder-gray-400 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5">
+                <button type="button" onclick="saveCurrentAsDraft()"
+                        class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-zinc-200 hover:bg-gray-200 dark:hover:bg-zinc-700 transition cursor-pointer">
+                    Buat sebagai Draft
+                </button>
+                <button type="button" onclick="publishEditorNote()"
+                        class="btn-azure-gradient text-white text-xs sm:text-sm font-semibold px-7 py-2.5 rounded-full shadow-md cursor-pointer">
+                    Posting
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 4: KONFIRMASI BATAL MENULIS
+         ===================================================================== -->
+    <div id="cancel-editor-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/55 p-4">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop-card">
+            <h3 class="text-base sm:text-lg font-bold text-black dark:text-white mb-2">Simpan catatan sebagai draft?</h3>
+            <p class="text-xs text-gray-600 dark:text-zinc-400 leading-relaxed mb-5">
+                Catatanmu belum diposting. Kamu bisa menyimpannya sebagai draft pribadi di profil atau menghapusnya.
+            </p>
+            <div class="flex flex-col gap-2">
+                <button onclick="confirmSaveDraftAndClose()"
+                        class="w-full btn-azure-gradient text-white text-xs sm:text-sm font-semibold py-2.5 rounded-full cursor-pointer">
+                    Simpan sebagai Draft
+                </button>
+                <button onclick="confirmDiscardAndClose()"
+                        class="w-full bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 text-xs sm:text-sm font-medium py-2.5 rounded-full hover:bg-red-100 dark:hover:bg-red-950 cursor-pointer">
+                    Hapus
+                </button>
+                <button onclick="closeModal('cancel-editor-modal')"
+                        class="w-full text-xs text-gray-500 py-1.5 hover:underline cursor-pointer">
+                    Lanjut Menulis
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 5: SIMPAN KE PAPAN
+         ===================================================================== -->
+    <div id="board-save-modal" onclick="if(event.target===this) closeModal('board-save-modal')"
+         class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/50 p-4">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop-card">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base sm:text-lg font-bold text-black dark:text-white">Simpan ke Papan</h3>
+                <button onclick="closeModal('board-save-modal')" class="text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 cursor-pointer">✕</button>
+            </div>
+
+            <div id="board-picker-list" class="space-y-2 max-h-48 overflow-y-auto no-scrollbar mb-4"></div>
+
+            <div class="pt-3 border-t border-gray-100 dark:border-zinc-800">
+                <p class="text-xs font-semibold text-gray-700 dark:text-zinc-300 mb-2">Buat Papan Baru</p>
+                <input type="text" id="new-board-name-input" value="untuk dilihat nanti"
+                       placeholder="Nama papan..."
+                       class="w-full border border-gray-200 dark:border-zinc-700 bg-transparent rounded-xl px-3.5 py-2 text-xs mb-2.5 focus:outline-none focus:border-blue-500">
+                
+                <div class="flex items-center justify-between bg-gray-100 dark:bg-zinc-800 rounded-xl p-1 mb-2.5 text-xs">
+                    <button type="button" id="new-board-vis-public" onclick="setNewBoardVisibility(true)"
+                            class="flex-1 py-1.5 rounded-lg bg-white dark:bg-zinc-950 font-semibold text-black dark:text-white shadow-xs cursor-pointer">
+                        Publik
+                    </button>
+                    <button type="button" id="new-board-vis-private" onclick="setNewBoardVisibility(false)"
+                            class="flex-1 py-1.5 rounded-lg text-gray-600 dark:text-zinc-400 cursor-pointer">
+                        Privat
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-[11px] text-gray-500">Warna kartu papan:</span>
+                    <div id="new-board-palette" class="flex items-center gap-1.5"></div>
+                </div>
+
+                <button type="button" onclick="createBoardAndSaveNote()"
+                        class="w-full btn-azure-gradient text-white text-xs font-semibold py-2.5 rounded-full cursor-pointer">
+                    + Buat Papan & Simpan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 6: EDIT PAPAN
+         ===================================================================== -->
+    <div id="board-edit-modal" onclick="if(event.target===this) closeModal('board-edit-modal')"
+         class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/50 p-4">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop-card">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base sm:text-lg font-bold text-black dark:text-white">Pengaturan Papan</h3>
+                <button onclick="closeModal('board-edit-modal')" class="text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-3 mb-5">
+                <div>
+                    <label class="block text-xs font-medium mb-1">Nama Papan</label>
+                    <input type="text" id="edit-board-name-input"
+                           class="w-full border border-gray-200 dark:border-zinc-700 bg-transparent rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium mb-1">Visibilitas Papan</label>
+                    <div class="flex items-center justify-between bg-gray-100 dark:bg-zinc-800 rounded-xl p-1 text-xs">
+                        <button type="button" id="edit-board-vis-public" onclick="setEditBoardVisibility(true)"
+                                class="flex-1 py-1.5 rounded-lg bg-white dark:bg-zinc-950 font-semibold text-black dark:text-white shadow-xs cursor-pointer">
+                            Publik
+                        </button>
+                        <button type="button" id="edit-board-vis-private" onclick="setEditBoardVisibility(false)"
+                                class="flex-1 py-1.5 rounded-lg text-gray-600 dark:text-zinc-400 cursor-pointer">
+                            Privat
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium mb-1.5">Warna Papan</label>
+                    <div id="edit-board-palette" class="flex items-center gap-2"></div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <button type="button" onclick="saveBoardEdits()"
+                        class="w-full btn-azure-gradient text-white text-xs sm:text-sm font-semibold py-2.5 rounded-full cursor-pointer">
+                    Simpan Perubahan
+                </button>
+                <button type="button" onclick="deleteEditingBoard()"
+                        class="w-full bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 text-xs font-medium py-2 rounded-full hover:bg-red-100 dark:hover:bg-red-950 cursor-pointer">
+                    Hapus Papan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 7: EDIT PROFIL & FOTO PROFIL
+         ===================================================================== -->
+    <div id="edit-profile-modal" onclick="if(event.target===this) closeModal('edit-profile-modal')"
+         class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/50 p-4">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop-card">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base sm:text-lg font-bold text-black dark:text-white">Edit Profil</h3>
+                <button onclick="closeModal('edit-profile-modal')" class="text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 cursor-pointer">✕</button>
+            </div>
+
+            <form onsubmit="saveProfileEdits(event)" class="space-y-4">
+                <div class="flex flex-col items-center gap-2">
+                    <div id="edit-prof-avatar-preview"
+                         class="w-20 h-20 rounded-full bg-zinc-800 text-white text-2xl font-bold flex items-center justify-center overflow-hidden">
+                        N
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="document.getElementById('prof-photo-file-input').click()"
+                                class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
+                            Ubah Foto Profil
+                        </button>
+                        <button type="button" id="btn-remove-prof-photo" onclick="removeProfilePhoto()"
+                                class="hidden text-xs text-red-500 hover:underline cursor-pointer">
+                            Hapus
+                        </button>
+                    </div>
+                    <input type="file" id="prof-photo-file-input" accept="image/*" class="hidden" onchange="handleProfilePhotoFile(event)">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium mb-1">Nama Tampilan</label>
+                    <input type="text" id="edit-prof-name" required
+                           class="w-full border border-gray-200 dark:border-zinc-700 bg-transparent rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium mb-1">Bio</label>
+                    <textarea id="edit-prof-bio" rows="3" placeholder="Tulis bio singkat tentang dirimu..."
+                              class="w-full border border-gray-200 dark:border-zinc-700 bg-transparent rounded-xl p-3 text-xs sm:text-sm focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+
+                <button type="submit"
+                        class="w-full btn-azure-gradient text-white text-xs sm:text-sm font-semibold py-2.5 rounded-full cursor-pointer">
+                    Simpan Profil
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 8: DAFTAR PENGIKUT & DIIKUTI
+         ===================================================================== -->
+    <div id="follow-list-modal" onclick="if(event.target===this) closeModal('follow-list-modal')"
+         class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/50 p-4">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop-card">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="follow-list-title" class="text-base sm:text-lg font-bold text-black dark:text-white">Pengikut</h3>
+                <button onclick="closeModal('follow-list-modal')" class="text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 cursor-pointer">✕</button>
+            </div>
+            <div id="follow-list-container" class="space-y-2.5 max-h-72 overflow-y-auto no-scrollbar"></div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 9: SHARE NOTE POPUP
+         ===================================================================== -->
+    <div id="share-modal" onclick="if(event.target===this) closeModal('share-modal')"
+         class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/50 p-4">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop-card">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base sm:text-lg font-bold text-black dark:text-white">Bagikan Notes</h3>
+                <button onclick="closeModal('share-modal')" class="text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 cursor-pointer">✕</button>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <button type="button" onclick="copyNoteLink()"
+                        class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-gray-100 dark:bg-zinc-800 hover:bg-gray-200 dark:hover:bg-zinc-700 text-xs sm:text-sm font-medium text-black dark:text-white transition cursor-pointer">
+                    <span>Salin Link</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                    </svg>
+                </button>
+
+                <button type="button" onclick="nativeShareNoteLink()"
+                        class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-gray-100 dark:bg-zinc-800 hover:bg-gray-200 dark:hover:bg-zinc-700 text-xs sm:text-sm font-medium text-black dark:text-white transition cursor-pointer">
+                    <span>Bagikan Link</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"/>
+                    </svg>
+                </button>
+
+                <button type="button" onclick="copyNoteTextWithWatermark()"
+                        class="w-full flex items-center justify-between px-4 py-3 rounded-2xl btn-azure-gradient text-xs sm:text-sm font-semibold text-white transition cursor-pointer">
+                    <span>Salin Catatan</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                        <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 10: UNIVERSAL CONFIRMATION POPUP
+         ===================================================================== -->
+    <div id="confirm-action-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/55 p-4">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-xs w-full p-6 shadow-2xl animate-pop-card">
+            <h3 id="confirm-modal-title" class="text-base font-bold text-black dark:text-white mb-2">Konfirmasi</h3>
+            <p id="confirm-modal-desc" class="text-xs text-gray-600 dark:text-zinc-400 leading-relaxed mb-5">Apakah kamu yakin?</p>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="closeModal('confirm-action-modal')"
+                        class="flex-1 py-2.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" id="confirm-modal-ok-btn"
+                        class="flex-1 py-2.5 rounded-full text-xs font-semibold bg-red-600 text-white hover:bg-red-700 cursor-pointer">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-banner"
+         class="fixed top-5 left-1/2 -translate-x-1/2 z-[95] hidden bg-black text-white dark:bg-white dark:text-black text-xs font-medium px-4 py-2.5 rounded-full shadow-lg">
+        Tersalin
+    </div>
+
+    <!-- =====================================================================
+         MODAL 11: IMAGE CROP & RESIZE STUDIO
+         ===================================================================== -->
+    <div id="image-crop-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/65 p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-auto animate-pop-card">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base sm:text-lg font-bold text-black dark:text-white">Atur & Crop Gambar</h3>
+                <button type="button" onclick="closeModal('image-crop-modal')"
+                        class="w-8 h-8 rounded-full bg-gray-100 dark:bg-zinc-800 flex items-center justify-center text-gray-600 dark:text-zinc-300 hover:bg-gray-200 cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div id="cropper-stage" class="w-full h-[250px] sm:h-[290px] rounded-2xl border border-gray-200 dark:border-zinc-800 flex items-center justify-center mb-3.5">
+                <img id="cropper-source-img" src="" alt="Crop Preview" class="max-w-full max-h-full object-contain pointer-events-none select-none">
+                <div id="crop-selection-box">
+                    <div data-handle="nw" class="crop-handle -top-1.5 -left-1.5 cursor-nwse-resize"></div>
+                    <div data-handle="ne" class="crop-handle -top-1.5 -right-1.5 cursor-nesw-resize"></div>
+                    <div data-handle="sw" class="crop-handle -bottom-1.5 -left-1.5 cursor-nesw-resize"></div>
+                    <div data-handle="se" class="crop-handle -bottom-1.5 -right-1.5 cursor-nwse-resize"></div>
+                </div>
+            </div>
+
+            <div class="mb-3.5">
+                <span class="block text-[11px] font-medium text-gray-500 dark:text-zinc-400 mb-1.5">Rasio Potong (Crop)</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-aspect="free" onclick="setCropAspectRatio('free')"
+                            class="crop-aspect-btn px-3 py-1 rounded-full text-xs font-semibold bg-black text-white dark:bg-white dark:text-black cursor-pointer">
+                        Bebas
+                    </button>
+                    <button type="button" data-aspect="1" onclick="setCropAspectRatio(1)"
+                            class="crop-aspect-btn px-3 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 cursor-pointer">
+                        1:1 Kotak
+                    </button>
+                    <button type="button" data-aspect="1.3333" onclick="setCropAspectRatio(4/3)"
+                            class="crop-aspect-btn px-3 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 cursor-pointer">
+                        4:3
+                    </button>
+                    <button type="button" data-aspect="1.7777" onclick="setCropAspectRatio(16/9)"
+                            class="crop-aspect-btn px-3 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 cursor-pointer">
+                        16:9
+                    </button>
+                    <button type="button" data-aspect="0.75" onclick="setCropAspectRatio(3/4)"
+                            class="crop-aspect-btn px-3 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 cursor-pointer">
+                        3:4 Potret
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-5">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-medium text-gray-500 dark:text-zinc-400">Ukuran Gambar pada Note</span>
+                    <span class="text-[10px] text-blue-600 dark:text-blue-400 font-medium">Ukuran kecil otomatis tersusun ke samping</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" data-size="31" onclick="setCropImageSize(31)"
+                            class="crop-size-btn py-1.5 rounded-xl text-xs font-medium bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 cursor-pointer">
+                        Kecil (31%)
+                    </button>
+                    <button type="button" data-size="48" onclick="setCropImageSize(48)"
+                            class="crop-size-btn py-1.5 rounded-xl text-xs font-medium bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 cursor-pointer">
+                        Sedang (48%)
+                    </button>
+                    <button type="button" data-size="68" onclick="setCropImageSize(68)"
+                            class="crop-size-btn py-1.5 rounded-xl text-xs font-medium bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 cursor-pointer">
+                        Besar (68%)
+                    </button>
+                    <button type="button" data-size="100" onclick="setCropImageSize(100)"
+                            class="crop-size-btn py-1.5 rounded-xl text-xs font-semibold bg-black text-white dark:bg-white dark:text-black cursor-pointer">
+                        Penuh (100%)
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" id="btn-delete-editor-image" onclick="deleteEditingImageFromEditor()"
+                        class="hidden px-4 py-2.5 rounded-full text-xs font-medium bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 hover:bg-red-100 cursor-pointer">
+                    Hapus Gambar
+                </button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" onclick="closeModal('image-crop-modal')"
+                            class="px-4 py-2.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button" onclick="applyCropAndInsertImage()"
+                            class="btn-azure-gradient text-white text-xs sm:text-sm font-semibold px-6 py-2.5 rounded-full shadow-md cursor-pointer">
+                        Terapkan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ENTRY POINT MODULE -->
+    <script type="module" src="./js/app.js"></script>
+</body>
+</html>
 
