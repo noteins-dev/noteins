@@ -528,8 +528,16 @@ function applyVisualFormat(type) {
     } else if (type === "bold") {
         document.execCommand("bold", false, null);
     } else if (type === "ul") {
+        const block = (document.queryCommandValue("formatBlock") || "").toLowerCase();
+        if (block === "h2" || block === "h3" || block === "h1") {
+            document.execCommand("formatBlock", false, "P");
+        }
         document.execCommand("insertUnorderedList", false, null);
     } else if (type === "ol") {
+        const block = (document.queryCommandValue("formatBlock") || "").toLowerCase();
+        if (block === "h2" || block === "h3" || block === "h1") {
+            document.execCommand("formatBlock", false, "P");
+        }
         document.execCommand("insertOrderedList", false, null);
     } else if (type === "hr") {
         document.execCommand("insertHTML", false, "<hr><p><br></p>");
@@ -911,15 +919,11 @@ function serializeVisualEditorContent() {
             rawText.split(/\r?\n/).forEach(sub => {
                 const cleanSub = sub.trim();
                 if (!cleanSub) return;
-                if (isOrdered) {
-                    lines.push(`${idx}. ${cleanSub}`);
-                    idx++;
-                } else {
-                    lines.push(`* ${cleanSub}`);
-                }
-            });
+                lines.push(isOrdered ? `${idx}. ${cleanSub}` : `* ${cleanSub}`);
+                if (isOrdered) idx++;
         });
-    };
+    });
+};
 
     const walkBlock = (node) => {
         if (node.nodeType === Node.TEXT_NODE) {
